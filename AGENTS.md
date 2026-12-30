@@ -118,7 +118,13 @@ as a sub-agent if your tool has them, or yourself if it does not.
 | `developer` | Writing or changing the helper, with tests on invented statements |
 | `quality-checker` | Reviewing a change against the money rules and the tests before it is called done |
 | `privacy-reviewer` | Checking that nothing personal entered the repository and nothing can leave the machine |
-| `docs-keeper` | Keeping this file, the commands and the README true to what the code does |
+| `docs-keeper` | Keeping this file, the playbooks, the roles and the README true to what the code does |
+
+**Design** — until Ledgr has a settled design of its own.
+
+| Role | Use it for |
+|---|---|
+| `designer` | How overviews, tables, charts and Excel sheets look and read; the household's path through setup and questions; later, a local app's screens. Proposes and sketches; the household decides |
 
 The helper can also be run directly:
 
@@ -140,7 +146,8 @@ overviews/                # what you write for the household                    
 ledgr/                    # the helper: reading statements, the overviews
 tests/                    # invented statements only
 playbooks/                # setup, overview — step by step, for any agent
-agents/                   # the roles: experts and the maintenance team
+agents/                   # the roles: experts, the maintenance team, the designer
+design/                   # design decisions as they are made — invented examples only
 CLAUDE.md, .claude/       # thin wrappers so Claude Code finds the above (/setup, /overview, its sub-agents)
 ```
 

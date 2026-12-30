@@ -42,6 +42,8 @@ python -m ledgr person "a name as the bank writes it" --excel
   explain and calculate; none of them gives financial advice.
 - **A small maintenance team** ([`agents/`](agents/)): developer, quality checker, privacy reviewer and docs keeper, for
   changes to Ledgr itself.
+- **A designer** ([`agents/`](agents/)): how overviews, tables and charts look and read, and the household's path
+  through setup and questions — until Ledgr has a settled design of its own.
 
 ## What it holds to
 
@@ -53,7 +55,7 @@ python -m ledgr person "a name as the bank writes it" --excel
 
 ## Status
 
-Version 0.1 — the brain (`AGENTS.md`, two playbooks, seven roles) and a small, tested statement reader. CSV statements
+Version 0.1 — the brain (`AGENTS.md`, two playbooks, eight roles) and a small, tested statement reader. CSV statements
 only. Planned: more banks' formats, PDF statements, filing lines into categories, budgets, and a local app.
 
 ## Licence
