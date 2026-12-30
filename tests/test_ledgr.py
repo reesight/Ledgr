@@ -150,3 +150,22 @@ def test_a_missing_or_broken_config_is_named(tmp_path):
     (tmp_path / "household.yaml").write_text("accounts:\n  - {id: x, bank: B, currency: EUR, folder: s, format: {date: D, date_format: '%Y', description: T}}\n")
     with pytest.raises(ConfigError):
         read_household(tmp_path / "household.yaml")
+
+
+def test_bank_text_cannot_become_a_formula_or_markup(tmp_path):
+    """Whoever sends money writes its reference: it must stay text in Excel and in Markdown."""
+    from openpyxl import load_workbook
+    from ledgr.reader import Line
+    hostile = Line("x", date(2026, 5, 1), Decimal("-1.00"), "EUR", '=HYPERLINK("http://evil.example","x")', "f")
+    markup = Line("x", date(2026, 5, 2), Decimal("1.00"), "EUR", "Pat\n# Heading <img src=x> [link](http://a.example) | col", "f")
+    rows = ov.person([hostile, markup], ["x", "pat"])
+    ov.person_excel(rows, tmp_path / "p.xlsx")
+    cell = load_workbook(tmp_path / "p.xlsx")["EUR"]["D2"]
+    assert cell.data_type == "s" and cell.value.startswith("=HYPERLINK")       # stored as text, not a formula
+    md = ov.person_markdown(rows, ["pat"], "Basis: test.")
+    import re
+    assert not re.search(r"(?<!\\)<img", md)                   # HTML escaped, never raw
+    assert "\n# Heading" not in md and "](http://" not in md and "http://" not in md
+    assert ov.text("a|b") == "a\\|b"
+    ov.table_excel({"T": (["Text"], [["=1+1"]])}, tmp_path / "t.xlsx")
+    assert load_workbook(tmp_path / "t.xlsx")["T"]["A2"].data_type == "s"

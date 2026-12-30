@@ -135,6 +135,22 @@ def person(lines: Sequence[Line], patterns: Iterable[str], since: Optional[date]
 
 # ── writing ────────────────────────────────────────────────────────────────────────────────────────────────────
 
+_MARKDOWN = str.maketrans({c: "\\" + c for c in "\\`*_[]()!<>|#"})
+
+
+def text(value: str) -> str:
+    """Bank text as safe Markdown: whoever sends money chooses its reference, so it is never trusted. Line breaks
+    collapse to spaces, Markdown and HTML characters are escaped, and a link cannot become clickable."""
+    flat = " ".join(str(value).split())
+    return flat.translate(_MARKDOWN).replace("&", "&amp;").replace("://", ":\\/\\/")
+
+
+def _cell_text(cell, value) -> None:
+    """Write text that came from a statement as plain text, never as a formula (a reference starting with `=`)."""
+    cell.value = value
+    cell.data_type = "s"
+
+
 def _table(header: List[str], rows: List[List[str]]) -> str:
     out = ["| " + " | ".join(header) + " |", "|" + "|".join("---" for _ in header) + "|"]
     out += ["| " + " | ".join(r) + " |" for r in rows]
@@ -162,7 +178,7 @@ def monthly_markdown(months: List[Month], left_out: int, basis: str) -> str:
 
 
 def moves_markdown(moves: List[Move], near: List[Move], basis: str) -> str:
-    rows = [[m.out.on.isoformat(), m.out.account, m.into.account, money(-m.out.amount, m.out.currency), str(m.days)]
+    rows = [[m.out.on.isoformat(), text(m.out.account), text(m.into.account), money(-m.out.amount, m.out.currency), str(m.days)]
             for m in moves]
     parts = ["# Moves between your own accounts", "", basis, "",
              f"{len(moves)} moves found: the same amount left one of your accounts and arrived in another within 3 days.", "",
@@ -171,14 +187,14 @@ def moves_markdown(moves: List[Move], near: List[Move], basis: str) -> str:
         parts += ["## Possible moves, too far apart to be sure", "",
                   "Same amount, two of your accounts, but more than 3 days apart. Not counted as moves.", "",
                   _table(["Out on", "From", "In on", "To", "Amount"],
-                         [[m.out.on.isoformat(), m.out.account, m.into.on.isoformat(), m.into.account,
+                         [[m.out.on.isoformat(), text(m.out.account), m.into.on.isoformat(), text(m.into.account),
                            money(-m.out.amount, m.out.currency)] for m in near]), ""]
     return "\n".join(parts)
 
 
 def person_markdown(rows: Dict[str, List[PersonRow]], patterns: Sequence[str], basis: str) -> str:
     parts = ["# Money with one person", "", basis, "",
-             "Lines whose bank text contains: " + ", ".join(f"`{p}`" for p in patterns) + ".",
+             "Lines whose bank text contains: " + ", ".join(text(p) for p in patterns) + ".",
              "*Balance* = what you sent minus what you received so far; above zero means you sent more.", ""]
     if not rows:
         return "\n".join(parts + ["No line matched."])
@@ -187,7 +203,7 @@ def person_markdown(rows: Dict[str, List[PersonRow]], patterns: Sequence[str], b
         received = sum((r.received for r in items), ZERO)
         parts += [f"## {currency}", "", _table(
             ["#", "Date", "Account", "Bank text", "Sent", "Received", "Balance"],
-            [[str(n), r.line.on.isoformat(), r.line.account, r.line.description.replace("|", "/"),
+            [[str(n), r.line.on.isoformat(), text(r.line.account), text(r.line.description),
               money(r.sent, currency) if r.sent else "", money(r.received, currency) if r.received else "",
               money(r.balance, currency)] for n, r in enumerate(items, 1)]
             + [["", "", "", "**Total**", money(sent, currency), money(received, currency), money(sent - received, currency)]]), ""]
@@ -208,8 +224,9 @@ def person_excel(rows: Dict[str, List[PersonRow]], path) -> None:
         for n, r in enumerate(items, 1):
             row = n + 1
             balance = f"=N(E{row})-N(F{row})" if n == 1 else f"=G{row - 1}+N(E{row})-N(F{row})"
-            sheet.append([n, r.line.on, r.line.account, r.line.description,
-                          r.sent or None, r.received or None, balance])   # Decimal, never float
+            sheet.append([n, r.line.on, None, None, r.sent or None, r.received or None, balance])   # Decimal, never float
+            _cell_text(sheet.cell(row=row, column=3), r.line.account)
+            _cell_text(sheet.cell(row=row, column=4), r.line.description)
         last = len(items) + 1
         sheet.append([None, None, None, "Total", f"=SUM(E2:E{last})", f"=SUM(F2:F{last})", f"=E{last + 1}-F{last + 1}"])
         for row in sheet.iter_rows(min_row=2):
@@ -234,7 +251,10 @@ def table_excel(sheets: Dict[str, Tuple[List[str], List[list]]], path) -> None:
         for cell in sheet[1]:
             cell.font = Font(bold=True)
         for row in rows:
-            sheet.append(row)
+            sheet.append([None if isinstance(v, str) else v for v in row])
+            for column, v in enumerate(row, 1):
+                if isinstance(v, str):
+                    _cell_text(sheet.cell(row=sheet.max_row, column=column), v)
         for row in sheet.iter_rows(min_row=2):
             for cell in row:
                 if isinstance(cell.value, Decimal):
