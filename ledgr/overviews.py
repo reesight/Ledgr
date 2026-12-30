@@ -1,6 +1,6 @@
 """The overviews — each a pure function over ``Line`` records, then written as Markdown (and optionally Excel).
 
-The money rules from CLAUDE.md hold here: decimals only, every currency on its own, moves between the household's
+The money rules from AGENTS.md hold here: decimals only, every currency on its own, moves between the household's
 own accounts are neither spending nor income, and nothing is placed by guess.
 """
 

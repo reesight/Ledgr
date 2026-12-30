@@ -106,7 +106,7 @@ def parse_amount(text: str, decimal: str = ".", thousands: str = ",") -> Optiona
 def load_config(path: Path) -> Household:
     path = Path(path)
     if not path.exists():
-        raise ConfigError(f"{path} not found — run /setup, or copy household.example.yaml")
+        raise ConfigError(f"{path} not found — follow playbooks/setup.md, or copy household.example.yaml")
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     base = path.parent
     accounts = []

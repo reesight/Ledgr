@@ -1,4 +1,4 @@
-"""python -m ledgr <check | monthly | moves | person> — see CLAUDE.md §7."""
+"""python -m ledgr <check | monthly | moves | person> — see AGENTS.md §7."""
 
 from __future__ import annotations
 

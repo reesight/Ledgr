@@ -1,20 +1,29 @@
 # Ledgr
 
-**A household's private money book, read and explained by Claude.**
+**A household's private money book, read and explained by your coding agent.**
 
-Your statements stay on your computer. You open this folder in VS Code with Claude Code, and Claude — guided by
-[`CLAUDE.md`](CLAUDE.md) — sets up your folders, reads your banks' statement files exactly, and writes overviews
-in plain language: money in and out each month, moves between your own accounts, what you and one person have sent
-each other, per currency.
+Your statements stay on your computer. You open this folder with the AI coding agent you already use, and it —
+guided by [`AGENTS.md`](AGENTS.md) — sets up your folders, reads your banks' statement files exactly, and writes
+overviews in plain language: money in and out each month, moves between your own accounts, what you and one person
+have sent each other, per currency.
 
 No server. No database. No Docker. Python and your own files.
 
+## Bring your own coding agent
+
+Ledgr is instructions plus a small Python helper, so any coding agent that can read files and run Python can drive
+it. **Claude Code is recommended** — Ledgr is built and tested with it, and it gets ready-made `/setup` and
+`/overview` commands and sub-agents — but it is not required. Many agents read `AGENTS.md` on their own; with any
+other, start by telling it to.
+
 ## Start
 
-1. Install [Claude Code](https://claude.com/claude-code) and open this folder in VS Code (or a terminal).
-2. Type **`/setup`**. Claude checks Python, creates the folders and writes your `household.yaml` with you.
+1. Open this folder in your editor or terminal with your coding agent.
+2. Ask it to **set up Ledgr** — it follows [`playbooks/setup.md`](playbooks/setup.md): checks Python, creates the
+   folders and writes your `household.yaml` with you. (Claude Code: `/setup`.)
 3. Download each bank's statement as CSV into its folder under `statements/`.
-4. Type **`/overview`** and say what you want to know.
+4. Ask for an **overview** and say what you want to know — it follows
+   [`playbooks/overview.md`](playbooks/overview.md). (Claude Code: `/overview`.)
 
 You can also run the helper yourself:
 
@@ -25,13 +34,13 @@ python -m ledgr moves
 python -m ledgr person "a name as the bank writes it" --excel
 ```
 
-## What Claude knows here
+## What your agent knows here
 
-- **The goals** ([`CLAUDE.md`](CLAUDE.md) §4): spending, what you kept, budget against actual, money with people,
+- **The goals** ([`AGENTS.md`](AGENTS.md) §4): spending, what you kept, budget against actual, money with people,
   FIRE arithmetic, portfolio and tax — each marked *works now* or *planned*, so nothing is pretended.
-- **Experts** (`.claude/agents/`): a household finance analyst, a portfolio analyst and a statement reader. They
+- **Experts** ([`agents/`](agents/)): a household finance analyst, a portfolio analyst and a statement reader. They
   explain and calculate; none of them gives financial advice.
-- **A small maintenance team** (`.claude/agents/`): developer, quality checker, privacy reviewer and docs keeper, for
+- **A small maintenance team** ([`agents/`](agents/)): developer, quality checker, privacy reviewer and docs keeper, for
   changes to Ledgr itself.
 
 ## What it holds to
@@ -44,7 +53,7 @@ python -m ledgr person "a name as the bank writes it" --excel
 
 ## Status
 
-Version 0.1 — the brain (`CLAUDE.md`, two commands, seven agents) and a small, tested statement reader. CSV statements
+Version 0.1 — the brain (`AGENTS.md`, two playbooks, seven roles) and a small, tested statement reader. CSV statements
 only. Planned: more banks' formats, PDF statements, filing lines into categories, budgets, and a local app.
 
 ## Licence

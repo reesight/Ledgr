@@ -1,4 +1,4 @@
-"""Ledgr's helper, on invented statements only (CLAUDE.md §2)."""
+"""Ledgr's helper, on invented statements only (AGENTS.md §2)."""
 
 from datetime import date
 from decimal import Decimal
