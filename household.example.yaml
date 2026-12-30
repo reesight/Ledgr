@@ -1,0 +1,33 @@
+# Copy to household.yaml (git-ignored) and describe your own household. /setup does this with you.
+# Everything below is an invented example.
+
+household:
+  people: [Alex, Sam]
+
+accounts:
+  - id: bank-a-current          # your own short name for the account; used in every overview
+    bank: Bank A
+    owner: Alex
+    currency: EUR
+    folder: statements/bank-a/current
+    format:                     # how this bank writes its CSV
+      date: Date
+      date_format: "%d-%m-%Y"
+      amount: Amount            # one signed column: negative = money out
+      description: Description
+      decimal: ","              # 1.234,56
+      thousands: "."
+      delimiter: ";"
+
+  - id: bank-b-savings
+    bank: Bank B
+    owner: Sam
+    currency: INR
+    folder: statements/bank-b/savings
+    format:
+      date: Value Date
+      date_format: "%d/%m/%Y"
+      debit: Withdrawal         # money out and money in in two columns
+      credit: Deposit
+      description: Narration
+      skip_rows: 0

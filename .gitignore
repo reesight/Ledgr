@@ -1,0 +1,18 @@
+# The household's own data — never committed (CLAUDE.md §2)
+household.yaml
+statements/
+overviews/
+*.xlsx
+*.xls
+*.pdf
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editors and systems
+.DS_Store
+.vscode/
+.idea/
