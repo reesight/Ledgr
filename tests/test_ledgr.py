@@ -167,5 +167,8 @@ def test_bank_text_cannot_become_a_formula_or_markup(tmp_path):
     assert not re.search(r"(?<!\\)<img", md)                   # HTML escaped, never raw
     assert "\n# Heading" not in md and "](http://" not in md and "http://" not in md
     assert ov.text("a|b") == "a\\|b"
+    for bare in ("www.evil.example", "pay@evil.example"):
+        escaped = ov.text(bare)
+        assert not re.search(r"(?<!\\)[.@]", escaped)          # every dot and @ escaped: nothing to autolink
     ov.table_excel({"T": (["Text"], [["=1+1"]])}, tmp_path / "t.xlsx")
     assert load_workbook(tmp_path / "t.xlsx")["T"]["A2"].data_type == "s"

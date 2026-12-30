@@ -142,7 +142,8 @@ def text(value: str) -> str:
     """Bank text as safe Markdown: whoever sends money chooses its reference, so it is never trusted. Line breaks
     collapse to spaces, Markdown and HTML characters are escaped, and a link cannot become clickable."""
     flat = " ".join(str(value).split())
-    return flat.translate(_MARKDOWN).replace("&", "&amp;").replace("://", ":\\/\\/")
+    safe = flat.translate(_MARKDOWN).replace("&", "&amp;").replace("://", ":\\/\\/")
+    return safe.replace(".", "\\.").replace("@", "\\@")      # no autolink from `www.x.y` or `a@x.y` either
 
 
 def _cell_text(cell, value) -> None:
